@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Archify — public tool page</title>
+  <meta name="description" content="What Archify is, how it works, and where it sits alongside Mermaid and Chronify. A public page for the artofdream fork, with credit to upstream tt-a1i/archify.">
+  <meta name="theme-color" content="#f6f1e6">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="bar">
+      <a class="mark" href="#">Archify <span>tool page</span></a>
+      <nav aria-label="Page">
+        <a href="#what">What it is</a>
+        <a href="#how">How it works</a>
+        <a href="#toolchain">Toolchain</a>
+        <a href="#demos">Demos</a>
+        <a href="#ways">Standalone, MCP, A2A</a>
+        <a href="#fork">Fork and credit</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="hero">
+      <h1>Turn a description into an interactive visual.</h1>
+      <p class="lede">Archify is an open-source tool that takes an idea, a question, or a repository and produces a single HTML file you can explore in the browser. This is the public tool page for the <a href="https://github.com/artofdream/archify">artofdream/archify</a> fork. It is a documented overview, not a live on-prem service.</p>
+      <div class="chips">
+        <span class="chip">Apache-2.0</span>
+        <span class="chip">Interactive HTML</span>
+        <span class="chip">Typed JSON IR</span>
+        <span class="chip">Same-origin</span>
+      </div>
+    </div>
+
+    <section id="what">
+      <h2>What it is, and why it is used</h2>
+      <p>Archify turns anything you want to understand, plan, or share into an interactive visual: architecture maps, sequences, trees, timelines, walkthroughs, and one-page explainers. You describe the system to an AI agent (or start from a repository). Archify writes a typed JSON intermediate representation, checks it, and renders one HTML file.</p>
+      <p>People use it when a static image or a Mermaid block in a pull request is not enough: when a diagram should be panned, walked through, and kept on a project site, same-origin, and labelled honestly as a documented aid rather than the live system.</p>
+    </section>
+
+    <section id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li>You describe the system, or ask an agent to read a repository.</li>
+        <li>The Archify skill guides the agent to write a typed JSON IR (diagram type, components, connections, cards).</li>
+        <li>JSON Schema validates that IR.</li>
+        <li>Typed renderers fill a template and run an output check.</li>
+        <li>The result is a standalone HTML artifact — no server is required to view it.</li>
+      </ol>
+      <p class="caption">The official example on this fork summarises the same path as “Agent skill → JSON IR → typed renderers → standalone HTML.”</p>
+      <svg class="flow" viewBox="0 0 360 420" role="img" aria-labelledby="flow-title flow-desc">
+        <title id="flow-title">Archify render path</title>
+        <desc id="flow-desc">You and an agent host use the Archify skill to produce JSON IR, which is validated and rendered into a standalone HTML file.</desc>
+        <style>
+          .fbox { fill: #fffaf0; stroke: #d9d0bf; stroke-width: 1.2; }
+          .ft { font: 600 15px system-ui, sans-serif; fill: #1c1914; }
+          .fs { font: 13px system-ui, sans-serif; fill: #4a453c; }
+          .arr { stroke: #0b6e7a; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+        </style>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#0b6e7a"/>
+          </marker>
+        </defs>
+        <rect class="fbox" x="20" y="8" width="320" height="52" rx="8"/>
+        <text class="ft" x="180" y="30" text-anchor="middle">You</text>
+        <text class="fs" x="180" y="48" text-anchor="middle">An idea, question, or repository</text>
+        <path class="arr" d="M180 60 v28"/>
+        <rect class="fbox" x="20" y="92" width="320" height="52" rx="8"/>
+        <text class="ft" x="180" y="114" text-anchor="middle">Agent host + Archify skill</text>
+        <text class="fs" x="180" y="132" text-anchor="middle">Cursor, Claude Code, Codex, and others</text>
+        <path class="arr" d="M180 144 v28"/>
+        <rect class="fbox" x="20" y="176" width="320" height="52" rx="8"/>
+        <text class="ft" x="180" y="198" text-anchor="middle">Typed JSON IR</text>
+        <text class="fs" x="180" y="216" text-anchor="middle">Validated against JSON Schema</text>
+        <path class="arr" d="M180 228 v28"/>
+        <rect class="fbox" x="20" y="260" width="320" height="52" rx="8"/>
+        <text class="ft" x="180" y="282" text-anchor="middle">Renderers and output check</text>
+        <text class="fs" x="180" y="300" text-anchor="middle">Inside the skill package</text>
+        <path class="arr" d="M180 312 v28"/>
+        <rect class="fbox" x="20" y="344" width="320" height="52" rx="8"/>
+        <text class="ft" x="180" y="366" text-anchor="middle">Standalone HTML</text>
+        <text class="fs" x="180" y="384" text-anchor="middle">Explore, share, or serve same-origin</text>
+      </svg>
+    </section>
+
+    <section id="toolchain">
+      <h2>Where it sits in the toolchain</h2>
+      <p>Archify sits next to Mermaid and Chronify. They do different jobs, and it is usual to use more than one.</p>
+      <div class="grid tools">
+        <article class="card">
+          <h3>Mermaid</h3>
+          <p>Text diagrams that live in documents and pull requests. Fast to write, easy to diff, and widely supported. Best when a static figure in a page is enough.</p>
+        </article>
+        <article class="card">
+          <h3>Archify</h3>
+          <p>Typed IR rendered to interactive HTML: architecture, sequences, trees, explainers, and walkthroughs. Best when someone needs to explore the picture in a browser.</p>
+        </article>
+        <article class="card">
+          <h3>Chronify</h3>
+          <p>Dated timelines from a JSON IR, as a Pages-safe SVG rail or a standalone HTML page. Best for history and evolution. Lifecycle and state machines stay with Archify.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="demos">
+      <h2>Live demo: Archify, drawn with Archify</h2>
+      <p>The diagram below is a real Archify HTML artifact, served from this site (same origin, no CDN). It is the official “Archify” example from the public fork: the skill, the JSON IR, the renderers, and the HTML output. It is a snapshot from the fork, not regenerated on each visit.</p>
+      <p><a href="demos/archify-repo.html">Open the diagram on its own page</a> if you want more room on a narrow screen. The viewer itself can pan and zoom.</p>
+      <div class="demo-frame">
+        <iframe title="Archify diagram of Archify itself" src="demos/archify-repo.html" loading="lazy"></iframe>
+      </div>
+      <p class="caption">Source: <code>examples/archify-repo.html</code> on artofdream/archify at commit a9b45df (3 Dec 2026). Apache-2.0. See <a href="demos/ATTRIBUTION.md">attribution</a>.</p>
+    </section>
+
+    <section id="ways">
+      <h2>Standalone, MCP, and A2A</h2>
+      <p>There are three ways to use the renderer. The public fork follows upstream and is used as a standalone skill that writes HTML. A private on-prem build (kept off this site, and described here without environment detail) adds MCP and A2A in front of the same engine.</p>
+      <div class="grid three">
+        <article class="card">
+          <h3>Standalone</h3>
+          <p><strong>What it is.</strong> Install the open-source skill with your coding agent, then ask for a diagram, or open a rendered HTML file on its own.</p>
+          <p><strong>Problem it solves.</strong> You want a visual you can share, attach, or serve on a project site, without standing up a server.</p>
+        </article>
+        <article class="card">
+          <h3>MCP</h3>
+          <p><strong>What it is.</strong> A thin Model Context Protocol server in front of the existing engine: list diagram types, validate IR, render a diagram, and run a doctor check. Upstream Archify does not ship MCP; this is an on-prem addition.</p>
+          <p><strong>Problem it solves.</strong> Any MCP-capable agent can call Archify as a tool, with a stable interface, instead of a one-off prompt.</p>
+        </article>
+        <article class="card">
+          <h3>A2A</h3>
+          <p><strong>What it is.</strong> An Agent-to-Agent interface (agent card and JSON-RPC) meant for local use, again in front of the same renderer, and also only on the private on-prem build.</p>
+          <p><strong>Problem it solves.</strong> Another agent or orchestrator can request a diagram over a standard agent protocol, without embedding the engine in every caller.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="fork">
+      <h2>Public fork, on-prem build, and credit</h2>
+      <p>The public source for this page is the fork <a href="https://github.com/artofdream/archify">github.com/artofdream/archify</a>. It tracks upstream and is the line used for public examples and this tool page.</p>
+      <p>A private on-prem build exists separately. It keeps the same rendering engine and adds the MCP and A2A layers above. This site does not host that build, does not expose how it is reached, and does not include workplace or network detail. Nothing here is a live on-prem instance.</p>
+      <p>Archify was created by <strong>tt-a1i</strong> and is licensed under Apache-2.0. Please credit and start from upstream:</p>
+      <ul>
+        <li>Source: <a href="https://github.com/tt-a1i/archify">github.com/tt-a1i/archify</a></li>
+        <li>Official site and gallery: <a href="https://archify.si">archify.si</a> (external)</li>
+      </ul>
+      <p class="note">Third-party online services and paid plans are run by their own providers and do not represent this fork or this page.</p>
+    </section>
+  </main>
+  <footer>
+    <p>Public tool page for <a href="https://github.com/artofdream/archify">artofdream/archify</a>. Upstream: <a href="https://github.com/tt-a1i/archify">tt-a1i/archify</a>. Licence: Apache-2.0.</p>
+    <p>Documented overview. Not a live on-prem service.</p>
+  </footer>
+</body>
+</html>

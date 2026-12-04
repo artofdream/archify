@@ -1,0 +1,157 @@
+/* archify.artof.link tool page — system fonts, no CDN */
+:root {
+  --ink: #1c1914;
+  --ink-soft: #4a453c;
+  --paper: #f6f1e6;
+  --paper-2: #fffaf0;
+  --line: #d9d0bf;
+  --accent: #0b6e7a;
+  --accent-2: #b45309;
+  --chip: #e8efe8;
+  --max: 44rem;
+  --wide: 68rem;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 17px/1.55 system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+a { color: var(--accent); }
+a:hover { color: var(--accent-2); }
+.skip {
+  position: absolute;
+  left: -999px;
+  top: 0;
+}
+.skip:focus {
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 20;
+  background: var(--paper-2);
+  padding: 0.4rem 0.7rem;
+}
+header {
+  border-bottom: 1px solid var(--line);
+  background: var(--paper-2);
+}
+.bar {
+  max-width: var(--wide);
+  margin: 0 auto;
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.2rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.mark {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  text-decoration: none;
+}
+.mark:hover { color: var(--accent); }
+.mark span { font-weight: 500; color: var(--ink-soft); }
+nav { display: flex; flex-wrap: wrap; gap: 0.45rem 0.9rem; }
+nav a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+nav a:hover, nav a:focus { color: var(--accent); text-decoration: underline; }
+main { max-width: var(--wide); margin: 0 auto; padding: 1.4rem 1rem 3rem; }
+.hero, section { margin-bottom: 2.4rem; }
+.hero h1 {
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  font-weight: 600;
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 0.6rem;
+}
+.lede { font-size: 1.08rem; max-width: var(--max); margin: 0 0 1rem; color: var(--ink-soft); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip {
+  display: inline-block;
+  background: var(--chip);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.15rem 0.65rem;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+h2 {
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  font-size: 1.45rem;
+  font-weight: 600;
+  margin: 0 0 0.7rem;
+}
+h3 { font-size: 1.05rem; margin: 1.1rem 0 0.4rem; }
+p { max-width: var(--max); }
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+}
+@media (min-width: 720px) {
+  .grid.three, .grid.tools { grid-template-columns: repeat(3, 1fr); }
+  .grid.tools p, .grid.three p { max-width: none; }
+}
+.card {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  padding: 0.95rem 1rem 1.05rem;
+}
+.card h3 { margin-top: 0; }
+.card p:last-child { margin-bottom: 0; }
+ol.steps {
+  max-width: var(--max);
+  margin: 0;
+  padding-left: 1.2rem;
+}
+ol.steps li { margin-bottom: 0.45rem; }
+.demo-frame {
+  margin: 0.7rem 0 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  overflow: auto;
+  background: #fff;
+  min-height: 22rem;
+  height: min(70vh, 40rem);
+}
+.demo-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 22rem;
+  border: 0;
+}
+.note, .caption {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  max-width: var(--max);
+}
+svg.flow, svg.modes {
+  width: 100%;
+  height: auto;
+  max-width: 40rem;
+  display: block;
+  margin: 0.8rem 0;
+}
+footer {
+  border-top: 1px solid var(--line);
+  padding: 1.2rem 1rem 2rem;
+  max-width: var(--wide);
+  margin: 0 auto;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+footer p { margin: 0.3rem 0; }
+@media (max-width: 400px) {
+  body { font-size: 16px; }
+  nav a { font-size: 0.88rem; }
+  .card { padding: 0.8rem; }
+}
