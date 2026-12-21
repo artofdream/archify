@@ -9,39 +9,81 @@ import { PUBLISHED_CASES } from '../src/data/published-cases.mjs';
 import { contributorRoutes, validateContributors } from '../src/data/contributor-card.mjs';
 import { taskCases, galleryManifest } from '../src/data/task-cases.mjs';
 import { sourceCases, githubPermalink } from '../src/data/source-cases.mjs';
+import { articleDates } from '../src/data/site-metadata.mjs';
 
 export const CANONICAL_ORIGIN = canonicalOrigin;
+export const SOCIAL_IMAGE = `${CANONICAL_ORIGIN}/assets/archify-social-preview.png`;
 export const SEO_BLOCK_START = '<!-- archify:published-artifact-metadata:start -->';
 export const SEO_BLOCK_END = '<!-- archify:published-artifact-metadata:end -->';
+export const SEO_NAV_START = '<!-- archify:published-artifact-nav:start -->';
+export const SEO_NAV_END = '<!-- archify:published-artifact-nav:end -->';
+const DEFAULT_LASTMOD = '2026-12-19';
+const PAGE_LASTMOD = Object.fromEntries(
+  Object.entries(articleDates).map(([page, dates]) => [page, dates.dateModified]),
+);
 const sha256 = value => createHash('sha256').update(value).digest('hex');
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+
+export function stripMarkdownFormatting(value) {
+  return String(value)
+    .replace(/\*\*([^*\n]+)\*\*/g, '$1')
+    .replace(/`([^`\n]+)`/g, '$1')
+    .replace(/(?<![A-Za-z0-9])_([^_\n]+)_(?![A-Za-z0-9])/g, '$1');
+}
+
+export function cleanDocumentDescriptionMeta(html) {
+  const headClose = html.search(/<\/head>/i);
+  if (headClose < 0) return html;
+  const head = html.slice(0, headClose);
+  const cleanedHead = head.replace(
+    /(<meta\b[^>]*\bname=["']description["'][^>]*\bcontent=["'])([^"']*)(["'][^>]*>)/i,
+    (_full, prefix, content, suffix) => `${prefix}${stripMarkdownFormatting(content)}${suffix}`,
+  );
+  return cleanedHead + html.slice(headClose);
+}
 
 // This narrowly scoped removal lets byte-parity checks retain the standalone
 // renderer contract while allowing publication-only discovery metadata.
 export function stripPublishedArtifactMetadata(html) {
-  return html.replace(/<!-- archify:published-artifact-metadata:start -->\n[\s\S]*?<!-- archify:published-artifact-metadata:end -->\n/g, '');
+  let out = html;
+  if (out.includes(SEO_BLOCK_START)) {
+    out = out.replace(/<!-- archify:published-artifact-metadata:start -->\n[\s\S]*?<!-- archify:published-artifact-metadata:end -->\n/g, '');
+  }
+  if (out.includes(SEO_NAV_START)) {
+    out = out.replace(/<!-- archify:published-artifact-nav:start -->\n[\s\S]*?<!-- archify:published-artifact-nav:end -->\n/g, '');
+  }
+  return out;
 }
 
-export function artifactMetadata(entry, presentation) {
-  return publicationMetadata(entry, { title: presentation.titleEn, description: presentation.descriptionEn, lang: 'en' });
+export function artifactBacklinkNav(entry) {
+  const isGallery = entry.artifact.startsWith('gallery/');
+  const sectionUrl = isGallery ? `${CANONICAL_ORIGIN}/gallery` : `${CANONICAL_ORIGIN}/cases`;
+  const sectionLabel = isGallery ? 'Gallery' : 'Cases';
+  return `${SEO_NAV_START}\n<style>.archify-site-backlink{position:fixed;right:12px;bottom:10px;z-index:4;display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;background:rgba(15,18,22,.72);border:1px solid rgba(255,255,255,.14);color:#e6ebf2;font:500 11px/1 system-ui,-apple-system,sans-serif;letter-spacing:.01em;opacity:.7;transition:opacity .18s ease;backdrop-filter:blur(6px)}.archify-site-backlink:hover,.archify-site-backlink:focus-within{opacity:1}.archify-site-backlink a{color:inherit;text-decoration:none}.archify-site-backlink a:hover{text-decoration:underline;text-underline-offset:2px}.archify-site-backlink span[aria-hidden="true"]{opacity:.45}@media(prefers-color-scheme:light){.archify-site-backlink{background:rgba(255,255,255,.82);border-color:rgba(15,23,42,.12);color:#18202c}}html[data-embed="true"] .archify-site-backlink{display:none!important}@media print{.archify-site-backlink{display:none!important}}</style><nav class="archify-site-backlink" aria-label="Archify"><a href="${CANONICAL_ORIGIN}/">Archify</a><span aria-hidden="true">·</span><a href="${sectionUrl}">${sectionLabel}</a></nav>\n${SEO_NAV_END}\n`;
 }
 
-function publicationMetadata(entry, { title, description, lang, twitter = false, documentDescription = false }) {
+export function artifactMetadata(entry, presentation, { target = 'cloudflare' } = {}) {
+  return publicationMetadata(entry, { title: presentation.titleEn, description: presentation.descriptionEn, lang: 'en', noindex: target === 'github' });
+}
+
+function publicationMetadata(entry, { title, description, lang, twitter = false, documentDescription = false, noindex = false }) {
   const url = `${CANONICAL_ORIGIN}/${entry.artifact.replace(/\.html$/, '')}`;
   const data = {
     '@context': 'https://schema.org', '@type': 'CreativeWork',
     name: title, description,
     url, ...(entry.input === null ? {} : { isBasedOn: `${CANONICAL_ORIGIN}/${entry.input}` }), inLanguage: lang,
+    isPartOf: { '@id': `${CANONICAL_ORIGIN}/#website` },
   };
-  const twitterMetadata = twitter ? `<meta name="twitter:card" content="summary">\n<meta name="twitter:title" content="${escape(title)}">\n<meta name="twitter:description" content="${escape(description)}">\n` : '';
+  const robotsMetadata = noindex ? '<meta name="robots" content="noindex, follow">\n' : '';
+  const twitterMetadata = twitter ? `<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="${escape(title)}">\n<meta name="twitter:description" content="${escape(description)}">\n<meta name="twitter:image" content="${escape(SOCIAL_IMAGE)}">\n` : `<meta name="twitter:image" content="${escape(SOCIAL_IMAGE)}">\n`;
   // Some artifacts, such as Explainers, already ship a document <meta name="description">.
   // The publication block must not create a second one.
   const descriptionMetadata = documentDescription ? '' : `<meta name="description" content="${escape(description)}">\n`;
-  return `${SEO_BLOCK_START}\n<link rel="canonical" href="${escape(url)}">\n${descriptionMetadata}<meta property="og:type" content="article">\n<meta property="og:title" content="${escape(title)}">\n<meta property="og:description" content="${escape(description)}">\n<meta property="og:url" content="${escape(url)}">\n${twitterMetadata}<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>\n${SEO_BLOCK_END}\n`;
+  return `${SEO_BLOCK_START}\n${robotsMetadata}<link rel="canonical" href="${escape(url)}">\n${descriptionMetadata}<meta property="og:type" content="article">\n<meta property="og:title" content="${escape(title)}">\n<meta property="og:description" content="${escape(description)}">\n<meta property="og:url" content="${escape(url)}">\n<meta property="og:image" content="${escape(SOCIAL_IMAGE)}">\n${twitterMetadata}<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>\n${SEO_BLOCK_END}\n`;
 }
 
-export function caseMetadata(entry) {
-  return publicationMetadata(entry, { ...entry, twitter: true, documentDescription: entry.documentDescription === true });
+export function caseMetadata(entry, { target = 'cloudflare' } = {}) {
+  return publicationMetadata(entry, { ...entry, twitter: true, documentDescription: entry.documentDescription === true, noindex: target === 'github' });
 }
 
 // Only gallery entries with passing artifact checks and unchanged proof hashes
@@ -54,8 +96,11 @@ export function selectedArtifacts(root) {
     assert.equal(entry.artifact, `gallery/artifacts/${presentation.output}`);
     assert.equal(entry.input, `gallery/sources/${presentation.input}`);
     assert.ok(entry.checks.length > 0 && entry.checks.every(check => check.ok === true), `Unproven artifact: ${entry.id}`);
-    const html = fs.readFileSync(path.join(root, entry.artifact), 'utf8');
-    assert.equal(sha256(stripPublishedArtifactMetadata(html)), entry.artifactSha256, `Artifact proof hash mismatch: ${entry.id}`);
+    const raw = fs.readFileSync(path.join(root, entry.artifact));
+    const artifactHash = raw.includes(SEO_BLOCK_START)
+      ? sha256(stripPublishedArtifactMetadata(raw.toString('utf8')))
+      : sha256(raw);
+    assert.equal(artifactHash, entry.artifactSha256, `Artifact proof hash mismatch: ${entry.id}`);
     assert.equal(sha256(fs.readFileSync(path.join(root, entry.input))), entry.sourceSha256, `Source proof hash mismatch: ${entry.id}`);
     return { entry, presentation };
   });
@@ -69,6 +114,7 @@ export function validateTaskCases(records, selected, { root = fileURLToPath(new 
     assert.ok(!slugs.has(item.slug), `Duplicate task case slug: ${item.slug}`);
     slugs.add(item.slug);
     assert.notEqual(item.slug, 'mco-runtime', 'Task cases must not overlap the standalone MCO case');
+    assert.notEqual(item.slug, 'git-architecture-review', 'Task cases must not overlap the standalone Git review case');
     assert.equal(item.page, `cases/${item.slug}`, `Task case page must match slug: ${item.slug}`);
     assert.ok(!pages.has(item.page), `Duplicate task case page: ${item.page}`);
     pages.add(item.page);
@@ -105,8 +151,8 @@ export function validateTaskCases(records, selected, { root = fileURLToPath(new 
 }
 
 export function validateSourceCases(records, { root = fileURLToPath(new URL('../../docs/', import.meta.url)) } = {}) {
-  const slugs = new Set(['mco-runtime', ...taskCases.map(item => item.slug)]);
-  const pages = new Set(['cases/mco-runtime', ...taskCases.map(item => item.page)]);
+  const slugs = new Set(['mco-runtime', 'git-architecture-review', ...taskCases.map(item => item.slug)]);
+  const pages = new Set(['cases/mco-runtime', 'cases/git-architecture-review', ...taskCases.map(item => item.page)]);
   const permalinkPattern = /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/blob\/[0-9a-f]{40}\/[^#\s]+#L\d+(?:-L\d+)?$/;
   for (const item of records) {
     assert.ok(item.slug && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug), 'Source case requires a valid slug');
@@ -173,46 +219,60 @@ export function publishSeo(root, target) {
     const file = route === '' || route.endsWith('/') ? `${route}index.html` : `${route}.html`;
     assert.ok(fs.existsSync(path.join(root, file)), `Missing indexable page: ${file}`);
   }
-  const selected = selectedArtifacts(root);
-  validateTaskCases(taskCases, selected, { root });
-  // Check the explicit case inventory before writing any publication metadata.
-  // These are existing authored examples, not new generation or proof receipts.
   for (const entry of PUBLISHED_CASES) {
     const files = entry.input === null ? [entry.artifact] : [entry.artifact, entry.input];
     for (const file of files) {
       assert.ok(fs.existsSync(path.join(root, file)), `Missing published case: ${file}`);
     }
+  }
+  const selected = selectedArtifacts(root);
+  validateTaskCases(taskCases, selected, { root });
+  // Check the explicit case inventory before writing any publication metadata.
+  // These are existing authored examples, not new generation or proof receipts.
+  const strippedCases = new Map();
+  for (const entry of PUBLISHED_CASES) {
     const original = stripPublishedArtifactMetadata(fs.readFileSync(path.join(root, entry.artifact), 'utf8'));
-    assert.match(original, /<\/head>/i, `Artifact missing head: ${entry.artifact}`);
-    const hasDescription = /<meta\b[^>]*name=["']description["']/i.test(original);
+    const headClose = original.search(/<\/head>/i);
+    assert.ok(headClose >= 0, `Artifact missing head: ${entry.artifact}`);
+    const hasDescription = /<meta\b[^>]*name=["']description["']/i.test(original.slice(0, headClose));
     assert.equal(hasDescription, entry.documentDescription === true, `${entry.artifact}: documentDescription must match the artifact <head>`);
+    strippedCases.set(entry.artifact, original);
   }
   validateSourceCases(sourceCases, { root });
+  const targetName = target?.name ?? 'cloudflare';
   const publications = [
-    ...selected.map(({ entry, presentation }) => ({ entry, metadata: artifactMetadata(entry, presentation) })),
-    ...PUBLISHED_CASES.map(entry => ({ entry, metadata: caseMetadata(entry) })),
+    ...selected.map(({ entry, presentation }) => ({ entry, metadata: artifactMetadata(entry, presentation, { target: targetName }) })),
+    ...PUBLISHED_CASES.map(entry => ({ entry, metadata: caseMetadata(entry, { target: targetName }) })),
   ];
   for (const { entry, metadata } of publications) {
     const file = path.join(root, entry.artifact);
-    const original = stripPublishedArtifactMetadata(fs.readFileSync(file, 'utf8'));
+    let original = strippedCases.get(entry.artifact) ?? stripPublishedArtifactMetadata(fs.readFileSync(file, 'utf8'));
+    if (entry.documentDescription === true) original = cleanDocumentDescriptionMeta(original);
     assert.match(original, /<\/head>/i, `Artifact missing head: ${entry.artifact}`);
     // Callback insertion keeps authored $ replacement tokens literal (#826),
     // and retains the original closing tag bytes, including its letter case.
-    fs.writeFileSync(file, original.replace(/<\/head>/i, closingTag => `${metadata}${closingTag}`));
+    let updated = original.replace(/<\/head>/i, closingTag => `${metadata}${closingTag}`);
+    if (/<\/body>/i.test(updated)) {
+      const nav = artifactBacklinkNav(entry);
+      updated = updated.replace(/<\/body>/i, closingTag => `${nav}${closingTag}`);
+    }
+    fs.writeFileSync(file, updated);
   }
-  const urls = [
-    ...sitePages.flatMap(page => ['en', 'zh'].map(lang => canonicalUrl(page, lang))),
-    ...selected.map(({ entry }) => `${CANONICAL_ORIGIN}/${entry.artifact.replace(/\.html$/, '')}`),
-    ...PUBLISHED_CASES.map(entry => `${CANONICAL_ORIGIN}/${entry.artifact.replace(/\.html$/, '')}`),
-    ...contributors.map(route => `${CANONICAL_ORIGIN}${route}`),
+  const urlEntries = [
+    ...sitePages.flatMap(page => ['en', 'zh'].map(lang => ({ url: canonicalUrl(page, lang), lastmod: PAGE_LASTMOD[page] ?? DEFAULT_LASTMOD }))),
+    ...selected.map(({ entry }) => ({ url: `${CANONICAL_ORIGIN}/${entry.artifact.replace(/\.html$/, '')}`, lastmod: DEFAULT_LASTMOD })),
+    ...PUBLISHED_CASES.map(entry => ({ url: `${CANONICAL_ORIGIN}/${entry.artifact.replace(/\.html$/, '')}`, lastmod: DEFAULT_LASTMOD })),
+    ...contributors.map(route => ({ url: `${CANONICAL_ORIGIN}${route}`, lastmod: null })),
   ];
-  fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(url => `  <url><loc>${escape(url)}</loc></url>`).join('\n')}\n</urlset>\n`);
+  const urls = urlEntries.map(item => item.url);
+  fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlEntries.map(({ url, lastmod }) => `  <url><loc>${escape(url)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
   // Disallow synthetic RFC 6901 JSON Pointer prefixes (including bare /answer
   // and /meta root pointers) embedded in Explainer <script id="archify-explainer-prepared">
   // payloads while keeping /gallery/sources/ and /cases/ crawlable so X-Robots-Tag: noindex is read.
+  // Also disallow Cloudflare's /cdn-cgi/ utility endpoints.
   fs.writeFileSync(
     path.join(root, 'robots.txt'),
-    `User-agent: *\nAllow: /\nDisallow: /panels/\nDisallow: /answer/\nDisallow: /answer$\nDisallow: /meta/\nDisallow: /meta$\nDisallow: /sources/\n\nSitemap: ${CANONICAL_ORIGIN}/sitemap.xml\n`,
+    `User-agent: *\nAllow: /\nDisallow: /panels/\nDisallow: /answer/\nDisallow: /answer$\nDisallow: /meta/\nDisallow: /meta$\nDisallow: /sources/\nDisallow: /cdn-cgi/\n\nSitemap: ${CANONICAL_ORIGIN}/sitemap.xml\n`,
   );
   // Static Pages supports these response headers; GitHub Pages does not.
   if (target.name === 'cloudflare') {
