@@ -1,3 +1,4 @@
+import { withFavicon } from '../renderers/shared/favicon.mjs';
 import { softwareNoticesHtml } from '../renderers/shared/software-notices.mjs';
 import { parseRepositoryRemote } from '../renderers/shared/repository-location.mjs';
 import { hasNonFiniteSvgNumber, isNumericSvgAttribute } from '../renderers/shared/svg-tags.mjs';
@@ -1258,7 +1259,7 @@ html[data-theme="dark"] body{background:#071019!important;background-image:none!
     updateControls();
   }
 })();</script></body></html>`;
-  return html.replace(/[ \t]+$/gm, '');
+  return withFavicon(html.replace(/[ \t]+$/gm, ''));
 }
 
 function* markupNodes(html) {
