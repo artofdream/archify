@@ -6,6 +6,7 @@ import {
   viewerCatalog,
 } from './i18n.mjs';
 
+import { withFavicon } from './favicon.mjs';
 import { chevronMarkerShape, portMarkerDefinitions } from './connector-style.mjs';
 
 export { esc };
@@ -259,7 +260,7 @@ export function applyTemplate(template, {
     // Without an authored label, the default stays a catalog message for localizeTemplate.
     .replace(RETURN_SECTION_RE, (_match, section) => !returnLink ? ''
       : returnLink.label ? section : section.replace(RETURN_LABEL_PLACEHOLDER, '{{i18n:viewer.common.close}}'));
-  return localizeTemplate(sections, resolvedLocale)
+  return withFavicon(localizeTemplate(sections, resolvedLocale)
     // Authored values enter after localization so their text is never read as a catalog token.
     .replaceAll(RETURN_HREF_PLACEHOLDER, () => esc(returnLink.href))
     .replace(RETURN_LABEL_PLACEHOLDER, () => esc(returnLink.label))
@@ -280,8 +281,9 @@ export function applyTemplate(template, {
       : '')
     .replace(PAYLOADS_PLACEHOLDER, () => hasPayloads
       ? `    <script id="archify-payloads-data" type="application/json">${payloadsJson}</script>`
-      : '');
+      : ''));
 }
+
 
 // CJK and other wide/fullwidth glyphs render at roughly twice the advance
 // width of ASCII in the monospace stacks the template uses. Keep halfwidth
