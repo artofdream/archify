@@ -39,8 +39,8 @@ const descriptions = {
     zh: ['AI Agent 画图的 Mermaid 替代方案：可编辑架构图、离线微调与源码溯源 — Archify', '什么时候继续用 Mermaid，什么时候换到 Archify？拆解 12 节点重试回路回放实测（短端点 4→1、最短线段 8→12 px，诚实披露 8.00→7.37 px 权衡）、生成后支持 Shift+E 手动微调、8 套预设与 .excalidraw / CLI .pptx 导出。'],
   },
   'mermaid-editor': {
-    en: ['Free Online Mermaid to Archify Editor — SVG & Excalidraw', '100% client-side Mermaid flowchart, sequenceDiagram & stateDiagram-v2 editor on Archify’s native engine. Export SVG & .excalidraw; full Skill adds Shift+E.'],
-    zh: ['Mermaid 转 Archify 在线编辑器（纯前端 · 原生布线 · 导出 SVG / .excalidraw）', '免安装纯前端 Mermaid 在线编辑器：粘贴 flowchart、sequenceDiagram 或 stateDiagram-v2，调用 Archify 原生确定性引擎实时渲染，支持 8 套预设（4 手绘）、导出 SVG 与 .excalidraw；完整 Skill 支持离线 Shift+E 微调 HTML。'],
+    en: ['Editable Mermaid to Archify Editor — Shift+E HTML & Excalidraw', 'Render Mermaid flowcharts, sequence, state, ER, class and timeline diagrams locally. Edit with Shift+E and export HTML, SVG or .excalidraw.'],
+    zh: ['Mermaid 转 Archify 在线编辑器（Shift+E 可编辑 HTML · 导出 SVG / .excalidraw）', '免安装纯前端 Mermaid 在线编辑器，支持流程图、时序图、状态机、ER 图、类图与时间线。Archify 原生引擎在浏览器本地渲染，无需上传源码。用 Shift+E 拖拽节点、对齐表格或编辑标签，切换 8 套预设，导出可编辑 HTML、SVG 或 .excalidraw。'],
   },
   'drawio-alternative': {
     en: ['draw.io Alternative for AI Coding Agents — Archify', 'Archify vs draw.io & drawio-skill for AI agents: offline Shift+E Direct Edit, localStorage drafts, .patch.json export, .excalidraw & drift checks.'],
@@ -62,17 +62,41 @@ const descriptions = {
     en: ['PlantUML Alternative: No-JVM AI Diagrams — Archify', 'Archify vs PlantUML 1.2025.0 (12-task Docker run): both 10/12 zero-defect; PlantUML leads 0 crossings & 9.3 KiB SVG, Archify adds 0 overlaps, no JVM & Shift+E.'],
     zh: ['PlantUML 替代方案：免 JVM 的 AI 架构图与实测 — Archify', '基于 2026-12-23 固定 Docker 12 任务实测对比 Archify 与 PlantUML 1.2025.0：双方并列 10/12 全零缺陷；如实认可 PlantUML 0 交叉与 9.3 KiB 体积优势，详解 Archify 免 JVM、零重叠与离线 Shift+E 微调。'],
   },
+  'c4-diagram-alternative': {
+    en: ['C4 Diagram Alternative: Structurizr & LikeC4 — Archify', 'Archify vs Structurizr, LikeC4, C4-PlantUML & IcePanel: interactive HTML maps, drilldown links, local 8-language analysis & honest C4 limits.'],
+    zh: ['C4 架构图替代方案：对比 Structurizr、LikeC4 与 IcePanel — Archify', '对比 Archify（Apache-2.0）与 Structurizr、LikeC4、C4-PlantUML 及 IcePanel：如实说明无原生四级缩放 C4 模型，详解 drilldowns 钻取跳转、8 语言本地分析、离线 Shift+E 微调与 PR 防漂移 CI。'],
+  },
+  'ai-flowchart-generator': {
+    en: ['AI Flowchart Generator for Developers (Free) — Archify', 'Free Apache-2.0 AI flowchart generator for Claude Code, Codex & Cursor: 3/3 zero-defect workflow runs, Shift+E editing, .excalidraw & /mermaid-editor.'],
+    zh: ['AI 流程图生成器推荐：防重叠、可离线微调 — Archify', '免费开源（Apache-2.0）AI 流程图生成器：3 项工作流基准实测全零交叉/重叠/裁切，支持离线 Shift+E 拖拽微调、4 套手绘风预设、.excalidraw 导出与纯前端 /mermaid-editor，客观对比 Mermaid 与 ProcessOn。'],
+  },
+  'ai-er-diagram-generator': {
+    en: ['AI ER Diagram Generator & Schema Benchmark — Archify', 'Free local-first AI ER diagram generator: sole 0/0/0/0 engine on saas-tenancy-erd vs Mermaid, D2, Graphviz & PlantUML, plus Shift+E & .excalidraw.'],
+    zh: ['AI 数据库 ER 图生成器：五引擎唯一零缺陷 — Archify', '免费开源本地优先 AI 数据库 ER 图生成器：在 saas-tenancy-erd 五引擎实测中唯一达成零交叉、零重叠、零裁切与零 foreignObject，支持私有表结构零上传、Shift+E 拖拽微调与原生 .excalidraw 导出，客观对比 Mermaid 与 D2。'],
+  },
+  'eraser-alternative': {
+    en: ['Free Open Source Eraser.io Alternative for Developers | Archify', 'Compare local code analysis and offline HTML editing in Archify with Eraser.io multiplayer docs, DiagramGPT and hosted Eraserbot PR updates.'],
+    zh: ['开发者的免费开源 Eraser.io 替代方案 — Archify', '对比 Archify 的 8 种语言本地静态分析、离线 Shift+E 微调与 .excalidraw 导出，了解何时保留 Eraser.io 多人协作、DiagramGPT 云端文档和 Eraserbot。以结账请求为例，核对固定提交的调用路径，区分零上传扫描与模型制图。'],
+  },
+  'lucidchart-alternative': {
+    en: ['Free Open Source Lucidchart Alternative for Developers | Archify', 'Share code-backed HTML diagrams without per-seat fees. Compare Archify offline editing with Lucidchart org charts, shape libraries and live embeds.'],
+    zh: ['开发者的免费开源 Lucidchart 替代方案 — Archify', '用 Archify 生成可追溯到源码的 HTML 架构图，免席位费，支持离线微调。对比 Lucidchart 企业组织架构图、图形库及 Confluence、Jira、Microsoft 365 集成。以订单服务为例，演示怎样核对写库与入队调用，并交付可编辑的幻灯片。'],
+  },
+  'ai-uml-diagram-generator': {
+    en: ['AI UML Diagram Generator for Class, Sequence & State | Archify', 'Map class, sequence, state, component and ERD requests to Archify types. Compare 12 Docker tasks with PlantUML, Mermaid, D2 and Graphviz.'],
+    zh: ['AI UML 图生成器：类图、时序图、状态图与组件图 — Archify', '从代码生成类图、时序图、状态图、组件视图和 ER 图。查看 Archify、PlantUML、Mermaid、D2 与 Graphviz 的 12 项 Docker 实测数据及 UML 支持边界。用支付超时案例核对消息顺序与状态变化，了解哪些图型可以离线拖动节点。'],
+  },
   'codebase-architecture-diagram': {
-    en: ['Generate Architecture Diagrams from Any Codebase — Archify', 'Generate interactive architecture diagrams locally in Claude Code, Codex & Cursor: zero-upload 8-language analysis, file:line links & archify-action drift CI.'],
-    zh: ['从任意代码库本地生成交互式架构图（Claude Code / Codex / Cursor）— Archify', '在 Claude Code、Codex、Cursor 中 100% 本地从代码库生成交互式架构图：零上传 8 语言静态分析（含 Kotlin）、file:line 源码溯源、固定提交开源案例与 archify-action 防漂移门禁，客观对比 GitDiagram 与 DeepWiki。'],
+    en: ['Generate Architecture Diagrams from Any Codebase — Archify', 'Compare Archify with GitDiagram, Repowise, CodeViz and DeepWiki. Run local static analysis across 8 languages and review file:line links offline.'],
+    zh: ['从任意代码库本地生成交互式架构图（Claude Code / Codex / Cursor）— Archify', '对比 Archify、GitDiagram、Repowise、CodeViz 与 DeepWiki。了解 8 种语言本地静态分析与模型生成的隐私边界，离线核对 file:line 源码并微调架构图。查看固定提交的开源项目案例，使用 archify-action 在 CI 中检查架构漂移。'],
   },
   'cursor-diagrams': {
     en: ['Architecture Diagrams in Cursor (Skill Guide) — Archify', 'Install Archify in Cursor (--agent cursor): .agents/skills setup, real prompts, Shift+E offline editing, troubleshooting, /mermaid-editor & MCP comparison.'],
     zh: ['用 Cursor 画可交互架构图与流程图（Skill 实战指南）— Archify', '在 Cursor 中安装开源 Archify Skill（--agent cursor）：详解 .agents/skills 发现路径、3 组可复制提示词、离线 Shift+E 微调、排障清单、免安装 /mermaid-editor，并客观对比 Mermaid 与 Excalidraw MCP。'],
   },
   'architecture-diagram-examples': {
-    en: ['18+ Architecture Diagram Examples (Real Code) — Archify', 'Browse 18+ interactive software architecture diagram examples: 13 pinned-commit OSS repos, 10 native types on /gallery, JSON sources & /mermaid-editor.'],
-    zh: ['18+ 真实开源架构图与 10 种原生图型示例库 — Archify', '浏览 18+ 可交互软件架构图示例：13 篇固定提交开源源码架构图（Dify、Ollama、LangGraph、OpenCode、Gemini CLI 等）、10 种原生图型（/gallery）、JSON 源稿与 /mermaid-editor 在线转换。'],
+    en: ['21+ Architecture Diagram Examples (Real Code) — Archify', 'Browse 21+ interactive software architecture diagram examples: 16 pinned-commit OSS repos, 10 native types on /gallery, JSON sources & /mermaid-editor.'],
+    zh: ['21+ 真实开源架构图与 10 种原生图型示例库 — Archify', '浏览 21+ 可交互软件架构图示例：16 篇固定提交开源源码架构图（Dify、Ollama、LangGraph、OpenCode、Gemini CLI 等）、10 种原生图型（/gallery）、JSON 源稿与 /mermaid-editor 在线转换。'],
   },
   'ai-sequence-diagram': {
     en: ['AI Sequence Diagram Generator (Benchmark) — Archify', 'AI sequence diagram generator for coding agents: 5-tool Docker benchmark (oauth2-pkce, redis-cache-aside), honest labels-mode limits & /mermaid-editor.'],
@@ -111,8 +135,8 @@ const descriptions = {
     zh: ['Archify 验证作品集 — 可探索的图表成品', '想先看成品再决定用哪种图？在 Archify 作品集按用途浏览 10 种原生图型和四种风格的一页式解答，打开离线可交互 HTML，再查看对应的 JSON 或 Markdown 源文件。每件作品分别标明结构与布局的自动验证结果和人工视觉评审状态，方便核对已经完成哪些检查。'],
   },
   cases: {
-    en: ['Archify Cases — 18 OSS Architecture Diagrams & Reviews', 'Browse 18 Archify cases: 13 pinned-commit OSS architecture diagrams, 2 deep architectural walkthroughs, and 3 verified task answers with JSON sources.'],
-    zh: ['Archify 案例库 — 18 个开源源码架构图与评审专题', '浏览全部 18 个 Archify 真实案例：13 篇绑定固定提交与永久链接的开源项目架构图（涵盖 Dify、OpenCode、LangGraph、Codex、n8n、Ollama 等）、2 篇深度架构评审与 3 篇已校验任务答案，均附离线可交互 HTML 与源文件。'],
+    en: ['Archify Cases — 21 OSS Architecture Diagrams & Reviews', 'Browse 21 Archify cases: 16 pinned-commit OSS architecture diagrams, 2 deep architectural walkthroughs, and 3 verified task answers with JSON sources.'],
+    zh: ['Archify 案例库 — 21 个开源源码架构图与评审专题', '浏览全部 21 个 Archify 真实案例：16 篇绑定固定提交与永久链接的开源项目架构图（涵盖 FastAPI、vLLM、RAGFlow、Dify、OpenCode、LangGraph、Codex 等）、2 篇深度架构评审与 3 篇已校验任务答案，均附离线可交互 HTML 与源文件。'],
   },
   community: {
     en: ['Archify Community — Packages Built on Archify', 'Explore independent packages built on Archify: skills, recipes, themes, locales, and CLI wrappers, with source, license, compatibility, and evidence.'],
@@ -143,8 +167,11 @@ const sourceCasePublishedDates = {
   'cases/open-webui-tool-approval-monty-sandbox': '2026-12-09',
   'cases/gemini-cli-policy-trust-sandbox': '2026-12-10',
   'cases/ollama-host-proxy-scheduler-runner': '2026-12-11',
+  'cases/fastapi-dependency-injection': '2026-12-19',
+  'cases/vllm-paged-attention-scheduler': '2026-12-19',
+  'cases/ragflow-document-chunking-pipeline': '2026-12-19',
 };
-const articlePages = ['agent-diagrams', 'benchmark', 'mermaid-alternative', 'drawio-alternative', 'excalidraw-alternative', 'diagram-design-alternative', 'd2-alternative', 'plantuml-alternative', 'codebase-architecture-diagram', 'cursor-diagrams', 'architecture-diagram-examples', 'ai-sequence-diagram', 'claude-code-codex-diagrams', 'offline-edit-excalidraw-pptx', 'pr-diff-ci-drift', 'local-offline-private-codebase', 'cases/mco-runtime', 'cases/git-architecture-review', 'compare', ...taskCases.map(item => item.page), ...sourceCases.map(item => item.page)];
+const articlePages = ['agent-diagrams', 'benchmark', 'mermaid-alternative', 'drawio-alternative', 'excalidraw-alternative', 'diagram-design-alternative', 'd2-alternative', 'plantuml-alternative', 'c4-diagram-alternative', 'ai-flowchart-generator', 'ai-er-diagram-generator', 'eraser-alternative', 'lucidchart-alternative', 'ai-uml-diagram-generator', 'codebase-architecture-diagram', 'cursor-diagrams', 'architecture-diagram-examples', 'ai-sequence-diagram', 'claude-code-codex-diagrams', 'offline-edit-excalidraw-pptx', 'pr-diff-ci-drift', 'local-offline-private-codebase', 'cases/mco-runtime', 'cases/git-architecture-review', 'compare', ...taskCases.map(item => item.page), ...sourceCases.map(item => item.page)];
 export const articleDates = {
   'agent-diagrams': { datePublished: '2026-10-16', dateModified: '2026-12-19' },
   compare: { datePublished: '2026-11-15', dateModified: '2026-12-25' },
@@ -155,7 +182,13 @@ export const articleDates = {
   'diagram-design-alternative': { datePublished: '2026-12-25', dateModified: '2026-12-25' },
   'd2-alternative': { datePublished: '2026-12-25', dateModified: '2026-12-25' },
   'plantuml-alternative': { datePublished: '2026-12-25', dateModified: '2026-12-25' },
-  'codebase-architecture-diagram': { datePublished: '2026-12-24', dateModified: '2026-12-24' },
+  'c4-diagram-alternative': { datePublished: '2026-12-26', dateModified: '2026-12-26' },
+  'ai-flowchart-generator': { datePublished: '2026-12-26', dateModified: '2026-12-26' },
+  'ai-er-diagram-generator': { datePublished: '2026-12-26', dateModified: '2026-12-26' },
+  'eraser-alternative': { datePublished: '2026-12-26', dateModified: '2026-12-26' },
+  'lucidchart-alternative': { datePublished: '2026-12-26', dateModified: '2026-12-26' },
+  'ai-uml-diagram-generator': { datePublished: '2026-12-26', dateModified: '2026-12-26' },
+  'codebase-architecture-diagram': { datePublished: '2026-12-24', dateModified: '2026-12-26' },
   'cursor-diagrams': { datePublished: '2026-12-25', dateModified: '2026-12-25' },
   'architecture-diagram-examples': { datePublished: '2026-12-25', dateModified: '2026-12-25' },
   'ai-sequence-diagram': { datePublished: '2026-12-25', dateModified: '2026-12-25' },
@@ -194,6 +227,12 @@ const breadcrumbNames = {
   'diagram-design-alternative': { en: 'diagram-design Alternative', zh: 'diagram-design 替代方案' },
   'd2-alternative': { en: 'D2 Alternative', zh: 'D2 替代方案' },
   'plantuml-alternative': { en: 'PlantUML Alternative', zh: 'PlantUML 替代方案' },
+  'c4-diagram-alternative': { en: 'C4 Diagram Alternative', zh: 'C4 架构图替代方案' },
+  'ai-flowchart-generator': { en: 'AI Flowchart Generator', zh: 'AI 流程图生成器' },
+  'ai-er-diagram-generator': { en: 'AI ER Diagram Generator', zh: 'AI ER 图生成器' },
+  'eraser-alternative': { en: 'Eraser.io Alternative', zh: 'Eraser.io 替代方案' },
+  'lucidchart-alternative': { en: 'Lucidchart Alternative', zh: 'Lucidchart 替代方案' },
+  'ai-uml-diagram-generator': { en: 'AI UML Diagram Generator', zh: 'AI UML 图生成器' },
   'codebase-architecture-diagram': { en: 'Codebase Architecture Diagram', zh: '代码库架构图' },
   'cursor-diagrams': { en: 'Cursor Diagrams', zh: 'Cursor 架构图指南' },
   'architecture-diagram-examples': { en: 'Architecture Diagram Examples', zh: '架构图示例库' },
@@ -292,7 +331,7 @@ export function pageMetadata(page, lang, version) {
       { '@type': 'SoftwareApplication', '@id': softwareId, name: 'Archify', url: `${canonicalOrigin}/`, applicationCategory: 'DeveloperApplication', operatingSystem: 'macOS, Linux, Windows', isAccessibleForFree: true, license: 'https://www.apache.org/licenses/LICENSE-2.0', softwareVersion: version, description: descriptions.index[lang][1], featureList: featureLists[lang], offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, author: { '@id': organizationId }, publisher: { '@id': organizationId }, sameAs: softwareSameAs, subjectOf: [
         { '@type': 'NewsArticle', name: 'GitHub最热架构图Agent，开发者故事看哭了', url: 'https://www.qbitai.com/2026/09/482469.html', datePublished: '2026-09-01', inLanguage: 'zh-Hans', publisher: { '@type': 'Organization', name: 'QbitAI (量子位)' } },
         { '@type': 'NewsArticle', name: 'GitHub三榜第一背后，一个“专升本”工程师的十年', url: 'https://www.qbitai.com/2026/09/488519.html', datePublished: '2026-09-13', inLanguage: 'zh-Hans', publisher: { '@type': 'Organization', name: 'QbitAI (量子位)' } },
-        { '@type': 'VideoObject', name: 'Archify Product Walkthrough', url: 'https://www.youtube.com/watch?v=rzNSsEfVAq0' },
+        { '@type': 'CreativeWork', name: 'Click an AI Architecture Diagram to Find the Bug | Archify (Mermaid Alternative for Claude Code)', url: 'https://www.youtube.com/watch?v=rzNSsEfVAq0' },
       ] },
       { '@type': 'Organization', '@id': organizationId, name: 'Archify', url: canonicalOrigin, logo: socialImage, founder: { '@type': 'Person', name: 'tt-a1i', url: 'https://github.com/tt-a1i', sameAs: ['https://github.com/tt-a1i', 'https://dev.to/tta1i', 'https://medium.com/@t20000622yy', 'https://x.com/t20000622yy'] } },
       ...(isArticle ? [{ '@type': 'TechArticle', '@id': `${canonical}#article`, url: canonical, mainEntityOfPage: canonical, headline: title, description, image: socialImage, inLanguage: language(lang), ...(dates || {}), author: { '@id': organizationId }, publisher: { '@id': organizationId }, isPartOf: { '@id': websiteId }, about: { '@id': softwareId } }] : []),

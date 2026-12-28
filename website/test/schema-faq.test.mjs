@@ -48,12 +48,13 @@ test('every page graph binds the software entity, public source, and license wit
     assert.deepEqual(app.subjectOf.map(item => [item['@type'], item.url]), [
       ['NewsArticle', 'https://www.qbitai.com/2026/09/482469.html'],
       ['NewsArticle', 'https://www.qbitai.com/2026/09/488519.html'],
-      ['VideoObject', 'https://www.youtube.com/watch?v=rzNSsEfVAq0'],
+      ['CreativeWork', 'https://www.youtube.com/watch?v=rzNSsEfVAq0'],
     ]);
+    assert.ok(!serialized.includes('"VideoObject"'), `${page}/${lang}: avoid invalid VideoObject schema without embedded video`);
     const source = nodeOf(schema, 'SoftwareSourceCode');
     assert.equal(source.targetProduct['@id'], app['@id']);
     const article = nodeOf(schema, 'TechArticle');
-    assert.equal(Boolean(article), ['agent-diagrams', 'compare', 'benchmark', 'mermaid-alternative', 'drawio-alternative', 'excalidraw-alternative', 'diagram-design-alternative', 'd2-alternative', 'plantuml-alternative', 'codebase-architecture-diagram', 'cursor-diagrams', 'architecture-diagram-examples', 'ai-sequence-diagram', 'claude-code-codex-diagrams', 'offline-edit-excalidraw-pptx', 'pr-diff-ci-drift', 'local-offline-private-codebase'].includes(page) || page.startsWith('cases/'), `${page}: TechArticle scope`);
+    assert.equal(Boolean(article), ['agent-diagrams', 'compare', 'benchmark', 'mermaid-alternative', 'drawio-alternative', 'excalidraw-alternative', 'diagram-design-alternative', 'd2-alternative', 'plantuml-alternative', 'c4-diagram-alternative', 'ai-flowchart-generator', 'ai-er-diagram-generator', 'eraser-alternative', 'lucidchart-alternative', 'ai-uml-diagram-generator', 'codebase-architecture-diagram', 'cursor-diagrams', 'architecture-diagram-examples', 'ai-sequence-diagram', 'claude-code-codex-diagrams', 'offline-edit-excalidraw-pptx', 'pr-diff-ci-drift', 'local-offline-private-codebase'].includes(page) || page.startsWith('cases/'), `${page}: TechArticle scope`);
     if (article) {
       assert.equal(article.about['@id'], app['@id']);
       assert.equal(article.author['@id'], org['@id']);
@@ -63,6 +64,7 @@ test('every page graph binds the software entity, public source, and license wit
       assert.match(article.dateModified, /^\d{4}-\d{2}-\d{2}$/);
       if (page === 'cases/ollama-host-proxy-scheduler-runner') assert.equal(article.datePublished, '2026-12-11');
       if (page === 'cases/gemini-cli-policy-trust-sandbox') assert.equal(article.datePublished, '2026-12-10');
+      if (['cases/fastapi-dependency-injection', 'cases/vllm-paged-attention-scheduler', 'cases/ragflow-document-chunking-pipeline'].includes(page)) assert.equal(article.datePublished, '2026-12-19');
     }
     const webApp = nodeOf(schema, 'WebApplication');
     assert.equal(Boolean(webApp), page === 'mermaid-editor', `${page}: WebApplication scope`);
@@ -78,8 +80,8 @@ test('every page graph binds the software entity, public source, and license wit
       const itemList = nodeOf(schema, 'ItemList');
       assert.ok(collection, `${page}/${lang}: CollectionPage`);
       assert.ok(itemList, `${page}/${lang}: ItemList`);
-      assert.equal(itemList.numberOfItems, 18);
-      assert.equal(itemList.itemListElement.length, 18);
+      assert.equal(itemList.numberOfItems, 21);
+      assert.equal(itemList.itemListElement.length, 21);
     }
     assert.equal(Boolean(nodeOf(schema, 'FAQPage')), page === 'index' || Boolean(pageFaqs[page]), `${page}/${lang}: FAQPage scope`);
     assert.doesNotMatch(serialized, /aggregateRating|ratingValue|reviewCount|interactionStatistic/);
@@ -122,6 +124,12 @@ test('built graphs describe software features and the localized Home-to-page nav
     'diagram-design-alternative': ['diagram-design Alternative', 'diagram-design 替代方案'],
     'd2-alternative': ['D2 Alternative', 'D2 替代方案'],
     'plantuml-alternative': ['PlantUML Alternative', 'PlantUML 替代方案'],
+    'c4-diagram-alternative': ['C4 Diagram Alternative', 'C4 架构图替代方案'],
+    'ai-flowchart-generator': ['AI Flowchart Generator', 'AI 流程图生成器'],
+    'ai-er-diagram-generator': ['AI ER Diagram Generator', 'AI ER 图生成器'],
+    'eraser-alternative': ['Eraser.io Alternative', 'Eraser.io 替代方案'],
+    'lucidchart-alternative': ['Lucidchart Alternative', 'Lucidchart 替代方案'],
+    'ai-uml-diagram-generator': ['AI UML Diagram Generator', 'AI UML 图生成器'],
     'codebase-architecture-diagram': ['Codebase Architecture Diagram', '代码库架构图'],
     'cursor-diagrams': ['Cursor Diagrams', 'Cursor 架构图指南'],
     'architecture-diagram-examples': ['Architecture Diagram Examples', '架构图示例库'],
@@ -149,7 +157,9 @@ test('built graphs describe software features and the localized Home-to-page nav
     ['zh', 'https://archify.si/zh', '首页', 1],
   ]) {
     const file = lang === 'zh' ? page === 'index' ? 'zh.html' : `zh/${page}.html` : `${page}.html`;
-    const [schema] = readGraphs(fs.readFileSync(new URL(file, output), 'utf8'));
+    const html = fs.readFileSync(new URL(file, output), 'utf8');
+    assert.doesNotMatch(html, /tt-a1i\.github\.io|VideoObject/i, file);
+    const [schema] = readGraphs(html);
     const features = nodeOf(schema, 'SoftwareApplication').featureList;
     assert.ok(Array.isArray(features) && features.every(feature => typeof feature === 'string' && feature.trim()), file);
     const expectedFeatures = lang === 'zh'

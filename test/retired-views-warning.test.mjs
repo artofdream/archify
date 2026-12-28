@@ -92,14 +92,16 @@ for (const type of Object.keys(EXAMPLES)) {
     assert.equal(result.status, 0, result.stderr);
     const receipt = JSON.parse(result.stdout);
     assert.equal(receipt.ok, true);
-    assert.deepEqual(receipt.diagnostics.map((entry) => [entry.code, entry.severity]), [['meta/views-ignored', 'warning']]);
-    assert.equal(receipt.diagnostics[0].evidence.chapters, 2);
-    assert.equal(result.stderr, `archify: ${receipt.diagnostics[0].message}\n`, 'JSON mode discloses the warning once on stderr');
+    const viewsWarnings = receipt.diagnostics.filter((entry) => entry.code === 'meta/views-ignored');
+    assert.deepEqual(viewsWarnings.map((entry) => [entry.code, entry.severity]), [['meta/views-ignored', 'warning']]);
+    assert.equal(viewsWarnings[0].evidence.chapters, 2);
+    assert.equal(result.stderr.split('\n').filter((line) => line === 'archify: ' + viewsWarnings[0].message).length, 1, 'JSON mode discloses the warning once on stderr');
 
     const plain = run(['validate', type, fixture(type), '--json']);
     assert.equal(plain.status, 0, plain.stderr);
-    assert.equal(JSON.parse(plain.stdout).diagnostics, undefined);
-    assert.equal(plain.stderr, '');
+    // Upstream 3.5.0 may add unrelated layout warnings (for example architecture/outline-run).
+    assert.ok(!(JSON.parse(plain.stdout).diagnostics || []).some((entry) => entry.code === 'meta/views-ignored'));
+    assert.doesNotMatch(plain.stderr, /meta\.views/);
   });
 }
 
@@ -129,12 +131,13 @@ test('deliver --json carries the warning in receipt diagnostics; without views t
   assert.equal(result.status, 0, result.stderr);
   const receipt = JSON.parse(result.stdout);
   assert.equal(receipt.ok, true);
-  assert.deepEqual(receipt.diagnostics.map((entry) => entry.code), ['meta/views-ignored']);
-  assert.equal(receipt.diagnostics[0].evidence.chaptersWithNote, 1);
+  const viewsWarnings = receipt.diagnostics.filter((entry) => entry.code === 'meta/views-ignored');
+  assert.equal(viewsWarnings.length, 1);
+  assert.equal(viewsWarnings[0].evidence.chaptersWithNote, 1);
 
   const plain = run(['deliver', 'architecture', fixture('architecture'), path.join(tmp, 'deliver-plain.html'), '--json']);
   assert.equal(plain.status, 0, plain.stderr);
-  assert.equal(JSON.parse(plain.stdout).diagnostics, undefined);
+  assert.ok(!(JSON.parse(plain.stdout).diagnostics || []).some((entry) => entry.code === 'meta/views-ignored'));
 });
 
 test('meta.views warning does not displace locale warnings', () => {
@@ -144,7 +147,9 @@ test('meta.views warning does not displace locale warnings', () => {
   fs.writeFileSync(input, JSON.stringify(document));
   const result = run(['validate', 'architecture', input, '--json']);
   assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(JSON.parse(result.stdout).diagnostics.map((entry) => entry.code), ['i18n/locale-fallback', 'meta/views-ignored']);
+  const codes = JSON.parse(result.stdout).diagnostics.map((entry) => entry.code);
+  assert.ok(codes.includes('i18n/locale-fallback'), codes.join(','));
+  assert.ok(codes.includes('meta/views-ignored'), codes.join(','));
 });
 
 test('finalize --json keeps the warning in a passing receipt (needs Chrome for the browser gate)', { skip: !process.env.ARCHIFY_CHROME }, () => {
@@ -152,5 +157,5 @@ test('finalize --json keeps the warning in a passing receipt (needs Chrome for t
   assert.equal(result.status, 0, result.stderr || result.stdout);
   const receipt = JSON.parse(result.stdout);
   assert.equal(receipt.ok, true);
-  assert.deepEqual(receipt.diagnostics.map((entry) => [entry.code, entry.severity]), [['meta/views-ignored', 'warning']]);
+  assert.deepEqual(receipt.diagnostics.filter((entry) => entry.code === 'meta/views-ignored').map((entry) => [entry.code, entry.severity]), [['meta/views-ignored', 'warning']]);
 });
